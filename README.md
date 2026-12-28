@@ -5,7 +5,7 @@ Retro Battlezone-style 3D tank arena built on **LiquidRed `v2.0.3`** (MIT Licens
 ## Run
 
 ```bash
-# Real window (Milestone M2: walls, obstacles, Circle-vs-AABB sliding collision)
+# Real window (Milestone M3: 3 enemy tanks, swept-circle shells, HP, score)
 /home/srinivas/projects/red-arena/.venv/bin/python -m red_arena
 
 # Headless demo smoke run
@@ -15,10 +15,11 @@ SDL_VIDEODRIVER=dummy /home/srinivas/projects/red-arena/.venv/bin/python -m red_
 SDL_VIDEODRIVER=dummy /home/srinivas/projects/red-arena/.venv/bin/python -m pytest -q
 ```
 
-## Controls (M1–M2)
+## Controls (M1–M3)
 - `W` / `S`: Drive forward / reverse
 - `A` / `D`: Steer tank hull left / right
 - `Left` / `Right` arrows (or mouse X): Rotate turret
+- `Space` / `J` / `Left Click`: Fire shell
 - `Esc` / close window: Quit
 
 ## Engine Pin

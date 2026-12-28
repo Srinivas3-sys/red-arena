@@ -38,6 +38,7 @@ class Controls:
     turret_left: bool = False
     turret_right: bool = False
     mouse_dx: float = 0.0
+    fire: bool = False
 
 
 @dataclass
@@ -51,6 +52,9 @@ class TankState:
     vx: float = 0.0
     vz: float = 0.0
     radius: float = 1.2
+    hp: int = 100
+    max_hp: int = 100
+    fire_cooldown: float = 0.0
 
     @property
     def speed(self) -> float:
@@ -137,3 +141,16 @@ def resolve_tank_collisions(tank: TankState, colliders: list[AABB], passes: int 
         if not moved:
             break
     return hits
+
+
+def resolve_tank_pair(a: object, b: object) -> bool:
+    """Push two overlapping tanks apart equally using native ``Circle`` collision."""
+    ca = Circle(a.x, a.z, a.radius)
+    cb = Circle(b.x, b.z, b.radius)
+    hit = collide(ca, cb)
+    if hit is None:
+        return False
+    na, nb = resolve(ca, cb, hit, mass_a=1.0, mass_b=1.0)
+    a.x, a.z = na.x, na.z
+    b.x, b.z = nb.x, nb.z
+    return True
