@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "red-arena"
+version = "0.1.0"
+description = "Retro Battlezone-style 3D tank arena built on LiquidRed v2.0.3"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "LiquidRed @ git+https://github.com/Ibrahim2750mi/Liquid-Red.git@v2.0.3",
+    "numpy==2.5.5",
+    "numba==0.68.1",
+    "pysdl2==0.9.17",
+    "pysdl2-dll==2.32.10",
+    "pynput==1.8.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "ruff==0.17.8",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
