@@ -22,7 +22,6 @@ if not _ARGS.real:
 
 import numpy as np  # noqa: E402
 import sdl2  # noqa: E402
-
 from LiquidRed import Camera, Light, Mesh, Renderer, Transform  # noqa: E402
 from LiquidRed.gui import Window  # noqa: E402
 

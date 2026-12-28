@@ -4,9 +4,8 @@ import os
 
 os.environ["SDL_VIDEODRIVER"] = "dummy"
 
-import numpy as np
-
 import LiquidRed
+import numpy as np
 from LiquidRed import Camera, Light, Mesh, Renderer, Transform
 from LiquidRed.gui import Window
 
