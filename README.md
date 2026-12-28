@@ -5,10 +5,13 @@ Retro Battlezone-style 3D tank arena built on **LiquidRed `v2.0.3`** (MIT Licens
 ## Run
 
 ```bash
-# Real window (M1/M2 playable demo)
+# Real window (Milestone M2: walls, obstacles, Circle-vs-AABB sliding collision)
 /home/srinivas/projects/red-arena/.venv/bin/python -m red_arena
 
-# Headless smoke test
+# Headless demo smoke run
+SDL_VIDEODRIVER=dummy /home/srinivas/projects/red-arena/.venv/bin/python -m red_arena --headless --frames 20
+
+# Pure-logic & smoke tests
 SDL_VIDEODRIVER=dummy /home/srinivas/projects/red-arena/.venv/bin/python -m pytest -q
 ```
 

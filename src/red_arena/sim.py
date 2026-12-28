@@ -5,6 +5,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from LiquidRed.collision import AABB, Circle, collide, resolve
+
 FIXED_DT = 1.0 / 60.0
 DRIVE_ACCEL = 28.0
 REVERSE_ACCEL = 18.0
@@ -105,3 +107,33 @@ def step_tank(tank: TankState, controls: Controls, dt: float) -> None:
     # Integrate position
     tank.x += tank.vx * dt
     tank.z += tank.vz * dt
+
+
+def resolve_tank_collisions(tank: TankState, colliders: list[AABB], passes: int = 3) -> int:
+    """Resolve ``tank`` circle against static ``AABB`` walls/obstacles with smooth sliding.
+
+    Returns the total number of collision hits resolved across iterations.
+    """
+    hits = 0
+    for _ in range(passes):
+        circle = Circle(tank.x, tank.z, tank.radius)
+        moved = False
+        for box in colliders:
+            hit = collide(circle, box)
+            if hit is None:
+                continue
+            hits += 1
+            moved = True
+            circle, _ = resolve(circle, box, hit, mass_a=1.0, mass_b=math.inf)
+            nx, nz = hit.normal
+            # In LiquidRed.collision, normal points from circle toward box.
+            # Removing only the positive projection cancels inward motion while preserving slide.
+            vn = tank.vx * nx + tank.vz * nz
+            if vn > 0.0:
+                tank.vx -= vn * nx
+                tank.vz -= vn * nz
+        tank.x = circle.x
+        tank.z = circle.z
+        if not moved:
+            break
+    return hits

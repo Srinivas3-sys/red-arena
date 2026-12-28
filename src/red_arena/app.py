@@ -1,4 +1,4 @@
-"""Red Arena SDL2 application entry point (Milestone M1: ground, 3-box tank, WASD, FollowCamera)."""
+"""Red Arena SDL2 application entry point (Milestone M2: walls, obstacles, sliding collision)."""
 
 from __future__ import annotations
 
@@ -10,42 +10,18 @@ import numpy as np
 from LiquidRed import Camera, FollowCamera, Light, Mesh, Renderer, Transform
 from LiquidRed.gui import GameLoop, Window
 
-from red_arena.sim import FIXED_DT, Controls, TankState, step_tank
+from red_arena.arena import ARENA_HALF, build_arena_layout, build_static_arena_mesh
+from red_arena.sim import FIXED_DT, Controls, TankState, resolve_tank_collisions, step_tank
 
 CANVAS_W = 320
 CANVAS_H = 180
 TRI_CAP = 1000
-ARENA_HALF = 24.0
 SKY_COLOR = (18, 14, 28)
 
 
 def _colored_box(w: float, h: float, d: float, rgb: tuple[int, int, int]) -> Mesh:
     raw = Mesh.box(w, h, d)
     return Mesh(raw.vertices, raw.faces, colors=np.array(rgb, dtype=np.uint8))
-
-
-def build_floor_mesh(half_size: float = ARENA_HALF, tiles: int = 8) -> Mesh:
-    """Build a single merged checkerboard floor mesh at ``y = 0`` facing ``-Y`` (up)."""
-    step = (2.0 * half_size) / tiles
-    tile_colors = (
-        np.array([46, 52, 46], dtype=np.uint8),
-        np.array([34, 38, 36], dtype=np.uint8),
-    )
-    verts, faces, colors = [], [], []
-    base = 0
-    for iz in range(tiles):
-        z0 = -half_size + iz * step
-        z1 = z0 + step
-        for ix in range(tiles):
-            x0 = -half_size + ix * step
-            x1 = x0 + step
-            verts.extend([(x0, 0.0, z0), (x1, 0.0, z0), (x1, 0.0, z1), (x0, 0.0, z1)])
-            # Winding chosen so normal points up (-Y) in LiquidRed coordinates.
-            faces.extend([(base, base + 1, base + 2), (base, base + 2, base + 3)])
-            col = tile_colors[(ix + iz) % 2]
-            colors.extend([col, col])
-            base += 4
-    return Mesh(np.array(verts, dtype=float), np.array(faces, dtype=int), colors=np.array(colors, dtype=np.uint8))
 
 
 class TankRenderer:
@@ -93,10 +69,12 @@ def run_app(headless: bool = False, max_frames: int | None = None) -> dict[str, 
     cam = Camera(position=(0.0, -3.2, -7.5), pitch=0.35, fov=75.0)
     light = Light(np.array([0.45, -0.75, -0.5]), ambient=0.35)
     renderer = Renderer(cam, light, CANVAS_W, CANVAS_H)
-    win = Window(renderer, title="Red Arena - M1", fps=60)
+    win = Window(renderer, title="Red Arena - M2", fps=60)
     show_loading_frame(renderer, win)
 
-    floor_mesh = build_floor_mesh(ARENA_HALF, tiles=8)
+    obstacles = build_arena_layout(ARENA_HALF)
+    colliders = [obs.aabb for obs in obstacles]
+    arena_mesh = build_static_arena_mesh(ARENA_HALF, obstacles, tiles=8)
     tank = TankState(x=0.0, z=0.0, yaw=0.0)
     tank_gfx = TankRenderer()
     follow = FollowCamera(cam, distance=7.5, height=-3.2, lag=8.0)
@@ -113,11 +91,12 @@ def run_app(headless: bool = False, max_frames: int | None = None) -> dict[str, 
             controls = read_controls(win)
             for _ in range(updates):
                 step_tank(tank, controls, dt)
+                resolve_tank_collisions(tank, colliders)
                 follow.update((tank.x, -0.6, tank.z), tank.yaw, dt)
 
             renderer.clear_grid(SKY_COLOR)
-            renderer.draw_mesh(floor_mesh, position=(0.0, 0.0, 0.0), cull="back")
-            tris, calls = len(floor_mesh.faces), 1
+            renderer.draw_mesh(arena_mesh, position=(0.0, 0.0, 0.0), cull="back")
+            tris, calls = len(arena_mesh.faces), 1
             t_tris, t_calls = tank_gfx.draw(renderer, tank)
             last_tris = tris + t_tris
             last_calls = calls + t_calls
