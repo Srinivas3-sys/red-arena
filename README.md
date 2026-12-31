@@ -2,13 +2,15 @@
 
 Retro Battlezone-style 3D tank arena built on **LiquidRed `v2.0.3`** (MIT License).
 
+> **Current status (M1–M3):** Drivable 3-box tank, `FollowCamera`, arena walls & obstacles with `Circle`-vs-`AABB` sliding collision, 3 AI enemy tanks, swept-circle shells, HP/score/kills, and live `TRIS`/`CALLS` counters ([docs/EVIDENCE.md](docs/EVIDENCE.md#e001--stage-0--stage-1-m3-state-check-ruff-pytest--headless-run)). **No sound.** Stage 2 (M4: 60s timer, minimap radar, start/game-over screens, restart) is not yet built.
+
 ## Run
 
 ```bash
 # Real window (Milestone M3: 3 enemy tanks, swept-circle shells, HP, score)
 /home/srinivas/projects/red-arena/.venv/bin/python -m red_arena
 
-# Headless demo smoke run
+# Headless demo smoke run (proves logic only, not feel or real-window FPS)
 SDL_VIDEODRIVER=dummy /home/srinivas/projects/red-arena/.venv/bin/python -m red_arena --headless --frames 20
 
 # Pure-logic & smoke tests
